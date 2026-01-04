@@ -1,0 +1,77 @@
+1️⃣ parking_lot
+
+Represents a parking lot entity.
+
+CREATE TABLE parking_lot (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100),
+    location VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+2️⃣ parking_floor
+
+Each parking lot can have multiple floors.
+
+CREATE TABLE parking_floor (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    parking_lot_id BIGINT,
+    floor_number INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (parking_lot_id) REFERENCES parking_lot(id)
+);
+
+3️⃣ parking_slot
+
+Each floor contains multiple slots.
+
+CREATE TABLE parking_slot (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    floor_id BIGINT,
+    slot_number INT,
+    supported_vehicle_type VARCHAR(20), -- BIKE / CAR / TRUCK
+    is_occupied BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (floor_id) REFERENCES parking_floor(id)
+);
+
+4️⃣ vehicle
+
+Stores vehicle details.
+
+CREATE TABLE vehicle (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    vehicle_number VARCHAR(50) UNIQUE,
+    vehicle_type VARCHAR(20), -- BIKE / CAR / TRUCK
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+5️⃣ ticket
+
+Represents an active or historical parking session.
+
+CREATE TABLE ticket (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    ticket_id VARCHAR(100) UNIQUE,
+    vehicle_id BIGINT,
+    slot_id BIGINT,
+    entry_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    exit_time TIMESTAMP NULL,
+    status VARCHAR(20), -- ACTIVE / CLOSED
+
+    FOREIGN KEY (vehicle_id) REFERENCES vehicle(id),
+    FOREIGN KEY (slot_id) REFERENCES parking_slot(id)
+);
+
+📌 Relationships Summary (Explain This)
+ParkingLot 1 ──── * ParkingFloor
+ParkingFloor 1 ──── * ParkingSlot
+ParkingSlot 1 ──── 1 Vehicle (via Ticket)
+Vehicle 1 ──── * Ticket
+
+🔍 Indexes (Good to Mention in Interview)
+CREATE INDEX idx_slot_floor ON parking_slot(floor_id);
+CREATE INDEX idx_ticket_status ON ticket(status);
+CREATE INDEX idx_vehicle_number ON vehicle(vehicle_number);
